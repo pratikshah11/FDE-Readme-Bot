@@ -1,0 +1,17 @@
+{
+  "name": "invoice-approval",
+  "description": "Vendor invoice intake, validation, human approval, and ERP submission",
+  "startEvents": [
+    { "type": "email", "source": "invoices@acme.example", "trigger": "attachment:pdf" },
+    { "type": "webhook", "source": "/api/intake/invoice", "trigger": "POST" }
+  ],
+  "steps": [
+    { "id": "extract", "kind": "automated", "action": "ocrExtract", "next": "validate" },
+    { "id": "validate", "kind": "automated", "action": "validateInvoice", "next": "route" },
+    { "id": "route", "kind": "gateway", "rules": "routing", "branches": { "auto": "submit", "review": "human_review" } },
+    { "id": "human_review", "kind": "human", "screen": "screens/ReviewInvoiceScreen.jsx", "assignee": "ap-team", "next": "submit" },
+    { "id": "submit", "kind": "automated", "action": "submitToErp", "integration": "netsuite", "next": "notify" },
+    { "id": "notify", "kind": "automated", "action": "notifyVendor", "integration": "sendgrid", "next": null }
+  ],
+  "documents": { "generates": ["approval-memo.pdf"], "consumes": ["invoice.pdf", "po.csv"] }
+}

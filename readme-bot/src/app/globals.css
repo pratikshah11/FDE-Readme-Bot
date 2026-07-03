@@ -1,0 +1,985 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   README Bot — design tokens & component classes (1a dark / 1b light)
+   Source of truth: "README Bot Redesign.dc.html", direction 1a (dark console),
+   light theme = 1b token set. Two-theme system driven by html[data-theme].
+   NO hardcoded colors in components — everything flows through these vars,
+   including alpha pill/callout backgrounds (per-theme *-bg vars).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Fonts (also loaded via <link> in layout.tsx for early fetch) ─────────── */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ── TOKENS: DARK (1a) — default ─────────────────────────────────────────── */
+html[data-theme='dark'] {
+  --bg: #0F0F13;
+  --panel: #121218;
+  --raised: #1A1A22;
+  --row-hover: #1E1E28;
+  --row-alt: #17171F;
+  --border: #2A2A34;
+  --border-subtle: #23232C;
+
+  --accent: #7B7BEA;
+  --accent-text: #A5A5F5;
+  --accent-link: #8A8AF0;
+  --on-accent: #FFFFFF;
+
+  --ok: #3ECF8E;
+  --warn: #E8B44C;   /* inferred / open-question / invalid-workspace */
+  --error: #F0654F;
+
+  --text-hi: #ECECF1;
+  --text: #C9C9D4;
+  --text-body: #D6D6DF;
+  --text-muted: #9494A1;
+  --text-faint: #6B6B78;
+
+  /* Derived alpha tokens (explicit per-theme — no rgba() in components) */
+  --read-pill-bg: rgba(123, 123, 234, .16);      /* read pill / DRAFT pill / source chip accent bg */
+  --target-pill-bg: rgba(232, 180, 76, .14);     /* README.md target pill */
+  --inferred-pill-bg: rgba(232, 180, 76, .12);
+  --inferred-pill-border: rgba(232, 180, 76, .3);
+  --openq-bg: rgba(232, 180, 76, .07);           /* README open-question callout bg */
+  --openq-border: rgba(232, 180, 76, .22);
+  --openq-text: #D8BC7E;
+  --invalid-bg: rgba(232, 180, 76, .08);         /* invalid-workspace callout */
+  --invalid-border: rgba(232, 180, 76, .28);
+  --invalid-text: #D8BC7E;
+  --invalid-text-2: #B79A55;
+  --invalid-outline-btn-border: rgba(232, 180, 76, .35);
+  --error-callout-bg: rgba(240, 101, 79, .07);
+  --error-callout-border: rgba(240, 101, 79, .3);
+  --error-callout-text: #E5A197;
+  --error-outline-btn-border: rgba(240, 101, 79, .35);
+  --fail-row-bg: rgba(240, 101, 79, .07);
+  --fail-row-border: rgba(240, 101, 79, .35);
+  --changed-badge-bg: rgba(62, 207, 142, .12);   /* "§N changed" success badge */
+  --focus-ring: rgba(123, 123, 234, .15);        /* workspace chip focus ring */
+  --menu-bg: #16161C;                            /* dropdown menus */
+  --code-inline-bg: rgba(255, 255, 255, .06);
+  --code-block-bg: rgba(0, 0, 0, .3);
+  --overlay: rgba(0, 0, 0, .55);                 /* modal backdrop */
+  --menu-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+  --modal-shadow: 0 24px 64px rgba(0, 0, 0, .6);
+}
+
+/* ── TOKENS: LIGHT (1b) ──────────────────────────────────────────────────── */
+html[data-theme='light'] {
+  --bg: #FAF8F4;
+  --panel: #FFFFFF;
+  --raised: #F3F0E9;
+  --row-hover: #F7F5EF;
+  --row-alt: #FBFAF7;
+  --border: #E5E1D8;
+  --border-subtle: #EEEAE0;
+
+  --accent: #4646C6;
+  --accent-text: #4646C6;
+  --accent-link: #4646C6;
+  --on-accent: #FFFFFF;
+
+  --ok: #1E7F4F;
+  --warn: #B07C1E;
+  --error: #C2452D;
+
+  --text-hi: #1E1C18;
+  --text: #4A473F;
+  --text-body: #3A362E;
+  --text-muted: #6E6A61;
+  --text-faint: #8B8578;
+
+  --read-pill-bg: rgba(70, 70, 198, .12);
+  --target-pill-bg: rgba(176, 124, 30, .14);
+  --inferred-pill-bg: rgba(176, 124, 30, .12);
+  --inferred-pill-border: rgba(176, 124, 30, .3);
+  --openq-bg: rgba(176, 124, 30, .08);
+  --openq-border: rgba(176, 124, 30, .24);
+  --openq-text: #7A5A1A;
+  --invalid-bg: rgba(176, 124, 30, .09);
+  --invalid-border: rgba(176, 124, 30, .3);
+  --invalid-text: #7A5A1A;
+  --invalid-text-2: #8A6A2A;
+  --invalid-outline-btn-border: rgba(176, 124, 30, .4);
+  --error-callout-bg: rgba(194, 69, 45, .07);
+  --error-callout-border: rgba(194, 69, 45, .3);
+  --error-callout-text: #9C3A26;
+  --error-outline-btn-border: rgba(194, 69, 45, .35);
+  --fail-row-bg: rgba(194, 69, 45, .07);
+  --fail-row-border: rgba(194, 69, 45, .35);
+  --changed-badge-bg: rgba(30, 127, 79, .12);
+  --focus-ring: rgba(70, 70, 198, .15);
+  --menu-bg: #FFFFFF;
+  --code-inline-bg: rgba(30, 28, 24, .05);
+  --code-block-bg: rgba(30, 28, 24, .04);
+  --overlay: rgba(30, 28, 24, .4);
+  --menu-shadow: 0 8px 28px rgba(30, 28, 24, .18);
+  --modal-shadow: 0 24px 64px rgba(30, 28, 24, .22);
+}
+
+/* ── Shared (theme-agnostic) tokens ──────────────────────────────────────── */
+:root {
+  --font-ui: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Fira Code', monospace;
+
+  --r-xs: 4px;
+  --r-sm: 5px;
+  --r-md: 6px;
+  --r-lg: 7px;
+  --r-xl: 9px;
+  --r-2xl: 10px;
+  --r-pill: 99px;
+}
+
+/* ── Reset ───────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button { font-family: inherit; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--r-pill); }
+
+@keyframes rb-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes rb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rb-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes rb-spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   APP SHELL / LAYOUT (1a three-pane)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-app {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 52px 1fr;
+  background: var(--bg);
+  color: var(--text-body);
+  overflow: hidden;
+}
+
+/* body grid: [tree 256] [chat 1fr] [readme 460]. Columns toggle via modifiers. */
+.rb-body {
+  display: grid;
+  grid-template-columns: 256px 1fr 460px;
+  min-height: 0;
+  overflow: hidden;
+}
+.rb-body.rb-tree-collapsed { grid-template-columns: 0 1fr 460px; }
+.rb-body.rb-no-readme { grid-template-columns: 256px 1fr 0; }
+.rb-body.rb-tree-collapsed.rb-no-readme { grid-template-columns: 0 1fr 0; }
+/* full-bleed center (empty state / no workspace) */
+.rb-body.rb-solo { grid-template-columns: 1fr; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-topbar {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--panel);
+}
+.rb-logo {
+  width: 24px; height: 24px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font: 700 12px var(--font-mono);
+  color: var(--bg);
+  flex: none;
+}
+.rb-title { font-size: 14px; font-weight: 600; color: var(--text-hi); flex: none; }
+.rb-topbar-spacer { flex: 1; }
+
+/* Workspace chip */
+.rb-ws-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+.rb-ws-chip.rb-open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.rb-status-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.rb-status-dot.rb-ok { background: var(--ok); }
+.rb-status-dot.rb-warn { background: var(--warn); }
+.rb-status-dot.rb-err { background: var(--error); }
+.rb-ws-path { font: 500 12px var(--font-mono); color: var(--text); }
+.rb-ws-count { font-size: 11px; color: var(--text-faint); }
+.rb-ws-change { font-size: 12px; color: var(--accent-link); font-weight: 600; margin-left: 4px; }
+.rb-ws-caret { font-size: 10px; color: var(--text-faint); }
+
+/* Generate button (header-resident, never floats) */
+.rb-generate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-accent);
+  cursor: pointer;
+  transition: opacity .15s ease, filter .15s ease;
+}
+.rb-generate:hover:not(:disabled) { filter: brightness(1.08); }
+.rb-generate:disabled { background: var(--raised); color: var(--text-faint); cursor: not-allowed; }
+.rb-generate.rb-running { background: var(--raised); color: var(--text-hi); border: 1px solid var(--border); }
+.rb-generate .rb-stop-glyph { color: var(--error); font-size: 12px; }
+
+/* Overflow ⋯ button */
+.rb-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.rb-icon-btn:hover { background: var(--row-hover); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DROPDOWN MENUS (workspace switcher 2a, overflow 2c, history 2b)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-menu-anchor { position: relative; }
+.rb-menu {
+  position: absolute;
+  z-index: 50;
+  min-width: 340px;
+  background: var(--menu-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--menu-shadow);
+  overflow: hidden;
+  animation: rb-fade-up .12s ease;
+}
+.rb-menu.rb-menu-wide { min-width: 420px; }
+.rb-menu-label {
+  padding: 10px 14px 6px;
+  font: 600 10px var(--font-ui);
+  letter-spacing: .09em;
+  color: var(--text-faint);
+}
+.rb-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.rb-menu-row:hover { background: var(--row-hover); }
+.rb-menu-row.rb-current { background: var(--row-hover); }
+.rb-menu-row-title { font: 500 12px var(--font-mono); color: var(--text-hi); }
+.rb-menu-row-title.rb-muted { color: var(--text); }
+.rb-menu-row-sub { font-size: 10.5px; color: var(--text-faint); }
+.rb-menu-check { margin-left: auto; color: var(--ok); font-size: 12px; }
+.rb-menu-footer {
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-link);
+  cursor: pointer;
+}
+.rb-menu-footer:hover { background: var(--row-hover); }
+.rb-menu-footer.rb-danger { color: var(--error); font-weight: 500; font-size: 11.5px; }
+.rb-menu-item {
+  padding: 9px 14px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.rb-menu-item:hover { background: var(--row-hover); }
+.rb-menu-divider { border-top: 1px solid var(--border-subtle); margin: 4px 0; }
+.rb-menu-hint { margin-left: auto; font-size: 10.5px; color: var(--text-faint); }
+
+/* Segmented control (appearance, readme preview/markdown, doc modes) */
+.rb-segmented {
+  display: flex;
+  gap: 2px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 2px;
+}
+.rb-segmented.rb-seg-sm { border-radius: var(--r-md); }
+.rb-seg-option {
+  flex: 1;
+  text-align: center;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  white-space: nowrap;
+}
+.rb-seg-option.rb-active {
+  background: var(--border);
+  color: var(--text-hi);
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FILE TREE
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-tree {
+  border-right: 1px solid var(--border-subtle);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.rb-tree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  flex: none;
+}
+.rb-tree-title { font: 600 10.5px var(--font-ui); letter-spacing: .09em; color: var(--text-faint); }
+.rb-tree-count { font: 500 11px var(--font-ui); color: var(--accent-link); }
+.rb-tree-scroll { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+.rb-tree-rows { display: flex; flex-direction: column; gap: 1px; }
+.rb-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  font: 500 12px var(--font-mono);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rb-tree-row:hover { background: var(--row-hover); }
+.rb-tree-row.rb-active { background: var(--row-hover); }
+.rb-tree-row.rb-dir { color: var(--text); }
+.rb-tree-caret { color: var(--text-faint); width: 10px; flex: none; }
+.rb-tree-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.rb-tree-name.rb-target { color: var(--warn); }
+.rb-tree-name.rb-touched { color: var(--text-hi); }
+/* indentation is applied inline by depth * 16px in the component */
+
+/* Read / target pills on tree rows */
+.rb-pill {
+  font: 600 9.5px var(--font-ui);
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  margin-left: auto;
+  flex: none;
+}
+.rb-pill-read { background: var(--read-pill-bg); color: var(--accent-text); }
+.rb-pill-target { background: var(--target-pill-bg); color: var(--warn); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHAT COLUMN
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+.rb-chat-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex: none;
+}
+.rb-chat-header-label { font: 600 10.5px var(--font-ui); letter-spacing: .09em; color: var(--text-faint); }
+.rb-history-chip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.rb-history-chip:hover { background: var(--row-hover); }
+.rb-history-count {
+  padding: 1px 6px;
+  background: var(--border);
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.rb-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Bubbles */
+.rb-msg-user {
+  align-self: flex-end;
+  max-width: 70%;
+  padding: 10px 14px;
+  background: var(--row-hover);
+  border: 1px solid var(--border);
+  border-radius: 10px 10px 3px 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-hi);
+  animation: rb-fade-up .2s ease;
+}
+/* Assistant text: NO bubble — plain body text (per 1a) */
+.rb-msg-assistant {
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: rb-fade-up .2s ease;
+}
+.rb-assistant-text { font-size: 13px; line-height: 1.6; color: var(--text-body); }
+.rb-assistant-text strong { color: var(--text-hi); font-weight: 600; }
+.rb-assistant-text code {
+  font: 500 11px var(--font-mono);
+  background: var(--code-inline-bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--text);
+}
+.rb-assistant-text a { color: var(--accent-link); text-decoration: underline; }
+.rb-inferred-inline { border-bottom: 1px dotted var(--warn); color: var(--warn); }
+
+/* Follow-up chips under assistant text */
+.rb-followups { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.rb-followup-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.rb-followup-chip.rb-primary { border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.rb-followup-chip:hover { background: var(--row-hover); }
+.rb-changed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background: var(--changed-badge-bg);
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+/* ── Tool group card ──────────────────────────────────────────────────────── */
+.rb-toolgroup {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--row-alt);
+  overflow: hidden;
+}
+.rb-toolgroup-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  user-select: none;
+}
+.rb-toolgroup-header.rb-collapsed { border-bottom: none; }
+.rb-toolgroup-status { font-size: 12px; }
+.rb-toolgroup-status.rb-ok { color: var(--ok); }
+.rb-toolgroup-status.rb-err { color: var(--error); }
+.rb-toolgroup-status.rb-running { color: var(--accent-text); animation: rb-pulse 1.4s infinite; }
+.rb-toolgroup-title { font-size: 12px; font-weight: 600; color: var(--text); }
+.rb-toolgroup-time { font-size: 11px; color: var(--text-faint); }
+.rb-toolgroup-toggle { margin-left: auto; font-size: 11px; color: var(--text-faint); }
+.rb-toolgroup-rows { display: flex; flex-direction: column; }
+
+.rb-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  font: 500 12px var(--font-mono);
+}
+.rb-tool-row:nth-child(even) { background: var(--row-alt); }  /* zebra */
+.rb-tool-name { color: var(--accent-link); }
+.rb-tool-arg { color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-tool-summary { margin-left: auto; color: var(--text-muted); font: 400 11px var(--font-ui); white-space: nowrap; }
+.rb-tool-status { font-size: 11px; flex: none; }
+.rb-tool-status.rb-ok { color: var(--ok); }
+.rb-tool-status.rb-err { color: var(--error); }
+.rb-tool-status.rb-running { color: var(--accent-text); animation: rb-pulse 1.4s infinite; }
+
+/* Failed tool row (stays visible in timeline) */
+.rb-tool-row-failed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--fail-row-border);
+  border-radius: var(--r-xl);
+  background: var(--fail-row-bg);
+  font: 500 12px var(--font-mono);
+}
+.rb-tool-row-failed .rb-tool-summary { color: var(--error); font-weight: 500; font-size: 10.5px; }
+
+/* Standalone single tool card (e.g. one readFile in a follow-up) */
+.rb-tool-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--row-alt);
+  font: 500 12px var(--font-mono);
+}
+
+/* ── Composer ─────────────────────────────────────────────────────────────── */
+.rb-composer {
+  padding: 14px 32px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--panel);
+  flex: none;
+}
+.rb-composer-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  transition: border-color .15s ease;
+}
+.rb-composer-box:focus-within { border-color: var(--accent); }
+.rb-composer-box textarea {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  resize: none;
+  color: var(--text-hi);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.rb-composer-box textarea::placeholder { color: var(--text-faint); }
+.rb-send-btn {
+  width: 30px; height: 30px;
+  border-radius: var(--r-lg);
+  background: var(--accent);
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--on-accent);
+  font-size: 13px;
+  cursor: pointer;
+  flex: none;
+}
+.rb-send-btn:disabled { background: var(--border); color: var(--text-faint); cursor: not-allowed; }
+
+.rb-suggestions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.rb-suggestion-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.rb-suggestion-chip:hover { background: var(--row-hover); color: var(--text); }
+
+/* ── Error callout (model / network) ─────────────────────────────────────── */
+.rb-error-callout {
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+  background: var(--error-callout-bg);
+  border: 1px solid var(--error-callout-border);
+  border-radius: var(--r-xl);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--error-callout-text);
+}
+.rb-error-callout .rb-callout-glyph { color: var(--error); font-size: 13px; flex: none; }
+.rb-error-callout strong { color: var(--error); }
+.rb-callout-actions { display: flex; gap: 8px; margin-top: 9px; }
+.rb-btn-solid-error {
+  padding: 5px 11px;
+  background: var(--error);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.rb-btn-outline-error {
+  padding: 5px 11px;
+  background: transparent;
+  border: 1px solid var(--error-outline-btn-border);
+  border-radius: var(--r-md);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--error);
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   README PANE
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-readme {
+  border-left: 1px solid var(--border-subtle);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.rb-readme-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex: none;
+}
+.rb-readme-filename { font: 600 12px var(--font-mono); color: var(--text-hi); }
+.rb-draft-pill {
+  font: 600 9.5px var(--font-ui);
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--read-pill-bg);
+  color: var(--accent-text);
+}
+.rb-readme-toggle { margin-left: auto; }
+.rb-readme-body {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rb-readme-doc-title { font-size: 18px; font-weight: 700; color: var(--text-hi); }
+.rb-readme-doc-meta { font-size: 11px; color: var(--text-faint); margin-top: 4px; }
+.rb-readme-section-title { font-size: 13px; font-weight: 700; color: var(--text-hi); margin-bottom: 6px; }
+.rb-readme-section-body { font-size: 12px; line-height: 1.6; color: var(--text); }
+.rb-readme-raw {
+  flex: 1;
+  padding: 20px;
+  overflow: auto;
+  font: 400 12px/1.6 var(--font-mono);
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Source chip (from [src: file:line]) */
+.rb-source-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 7px;
+  background: var(--row-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font: 500 10.5px var(--font-mono);
+  color: var(--accent-link);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.rb-source-chip:hover { border-color: var(--accent); }
+
+/* INFERRED pill */
+.rb-inferred-pill {
+  padding: 1px 7px;
+  background: var(--inferred-pill-bg);
+  border: 1px solid var(--inferred-pill-border);
+  border-radius: var(--r-sm);
+  font: 600 10px var(--font-ui);
+  color: var(--warn);
+}
+
+/* Open-question callout */
+.rb-openq {
+  padding: 10px 12px;
+  background: var(--openq-bg);
+  border: 1px solid var(--openq-border);
+  border-radius: var(--r-xl);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--openq-text);
+}
+.rb-openq strong { color: var(--openq-text); }
+
+.rb-readme-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-subtle);
+  flex: none;
+}
+.rb-readme-counts { font-size: 11px; color: var(--text-faint); }
+.rb-readme-footer-actions { margin-left: auto; display: flex; gap: 8px; }
+.rb-btn-outline {
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.rb-btn-outline:hover { background: var(--row-hover); color: var(--text); }
+.rb-btn-accent {
+  padding: 6px 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.rb-btn-accent:hover { filter: brightness(1.08); }
+.rb-btn-accent:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EMPTY STATE (first run) — "Point me at a workflow workspace"
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 40px;
+  text-align: center;
+  background: var(--bg);
+}
+.rb-empty-tile {
+  width: 40px; height: 40px;
+  border-radius: var(--r-2xl);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  color: var(--accent-link);
+}
+.rb-empty-title { font-size: 15px; font-weight: 600; color: var(--text-hi); }
+.rb-empty-desc { font-size: 12px; line-height: 1.55; color: var(--text-muted); max-width: 460px; }
+.rb-empty-cta {
+  padding: 8px 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--r-lg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.rb-empty-note { font-size: 10.5px; color: var(--text-faint); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INVALID-WORKSPACE CALLOUT (amber)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-invalid-callout {
+  display: flex;
+  gap: 10px;
+  padding: 11px 13px;
+  background: var(--invalid-bg);
+  border: 1px solid var(--invalid-border);
+  border-radius: var(--r-xl);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--invalid-text);
+  max-width: 440px;
+}
+.rb-invalid-callout .rb-callout-glyph { color: var(--warn); font-size: 13px; flex: none; }
+.rb-invalid-callout strong { color: var(--invalid-text); }
+.rb-invalid-callout code { font: 500 11px var(--font-mono); }
+.rb-invalid-sub { color: var(--invalid-text-2); }
+.rb-btn-solid-warn {
+  padding: 5px 11px;
+  background: var(--warn);
+  border: none;
+  border-radius: var(--r-md);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bg);
+  cursor: pointer;
+}
+.rb-btn-outline-warn {
+  padding: 5px 11px;
+  background: transparent;
+  border: 1px solid var(--invalid-outline-btn-border);
+  border-radius: var(--r-md);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warn);
+  cursor: pointer;
+}
+/* centered wrapper for showing the invalid callout in the empty center pane */
+.rb-invalid-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: var(--bg);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODAL (file viewer)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: rb-fade .12s ease;
+}
+.rb-modal {
+  width: min(820px, 92vw);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--modal-shadow);
+  overflow: hidden;
+  animation: rb-fade-up .14s ease;
+}
+.rb-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex: none;
+}
+.rb-modal-title { font: 600 12px var(--font-mono); color: var(--text-hi); }
+.rb-modal-close {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+.rb-modal-close:hover { color: var(--text-hi); }
+.rb-modal-body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  font: 400 12px/1.6 var(--font-mono);
+  color: var(--text);
+  white-space: pre;
+}
+.rb-modal-body .rb-line-hi { background: var(--read-pill-bg); display: block; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MERMAID (kept from prior design, retokenized)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.mermaid-container {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2xl);
+  padding: 20px;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mermaid-header { display: flex; align-items: center; justify-content: space-between; }
+.mermaid-title { font-size: 12px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MARKDOWN (README pane preview default renderers, retokenized)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-markdown h1 { font-size: 18px; font-weight: 700; color: var(--text-hi); margin: 8px 0 6px; }
+.rb-markdown h2 { font-size: 15px; font-weight: 700; color: var(--text-hi); margin: 16px 0 6px; }
+.rb-markdown h3 { font-size: 13px; font-weight: 600; color: var(--text); margin: 12px 0 6px; }
+.rb-markdown p { font-size: 12px; line-height: 1.6; color: var(--text); margin-bottom: 10px; }
+.rb-markdown ul, .rb-markdown ol { padding-left: 20px; margin-bottom: 10px; }
+.rb-markdown li { font-size: 12px; line-height: 1.55; color: var(--text); margin-bottom: 4px; }
+.rb-markdown strong { color: var(--text-hi); font-weight: 600; }
+.rb-markdown a { color: var(--accent-link); text-decoration: underline; }
+.rb-markdown code { font: 500 11px var(--font-mono); background: var(--code-inline-bg); padding: 1px 5px; border-radius: 3px; color: var(--text); }
+.rb-markdown pre { background: var(--code-block-bg); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px; overflow-x: auto; margin: 10px 0; }
+.rb-markdown pre code { background: none; padding: 0; }
+.rb-markdown blockquote { border-left: 3px solid var(--accent); padding-left: 12px; margin: 10px 0; color: var(--text-muted); }
+.rb-markdown table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+.rb-markdown th { background: var(--raised); color: var(--text-hi); font-weight: 600; padding: 6px 10px; border: 1px solid var(--border); text-align: left; }
+.rb-markdown td { padding: 6px 10px; border: 1px solid var(--border); color: var(--text); }
+.rb-markdown hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MISC / UTIL
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rb-tooltip-wrap { position: relative; }
+.rb-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rb-spinner {
+  width: 12px; height: 12px;
+  border: 1.5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: rb-spin .8s linear infinite;
+}
