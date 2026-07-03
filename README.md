@@ -6,7 +6,7 @@ An AI-powered application designed to analyze workflow workspaces and automatica
 
 README Bot uses the Vercel AI SDK to scan a target directory, understand the code and workflow structure, and output a detailed Markdown README with an accompanying Mermaid diagram.
 
-**The primary goal of this tool is to help Field Delivery Engineers (FDEs) rapidly gain an understanding of a customer's system, their underlying business processes, and to assess how complex a deployment could look.**
+**The primary goal of this tool is to help Forward Deployed Engineers (FDEs) rapidly gain an understanding of a customer's system, their underlying business processes, and to assess how complex a deployment could look.**
 
 It distinguishes between source-backed facts and AI-inferred assumptions, allowing engineers to quickly understand complex integrations and business rules.
 
